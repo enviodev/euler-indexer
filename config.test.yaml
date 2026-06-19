@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=./node_modules/envio/evm.schema.json
+#
+# Bounded, two-chain config used only for fast local verification:
+#   ENVIO_CONFIG=config.test.yaml pnpm dev
+# It indexes Ethereum mainnet + Base from their factory deployments for ~120k
+# blocks each, so a full sync completes in a couple of minutes and demonstrates
+# multichain indexing with chain-scoped ids. The real deliverable is
+# config.yaml (all 21 HyperSync-supported chains, indexed to head).
+name: euler-indexer
+description: Euler V2 indexer — bounded mainnet verification run
+
+field_selection:
+  transaction_fields:
+    - hash
+
+contracts:
+  - name: EVaultFactory
+    events:
+      - event: "ProxyCreated(address indexed proxy, bool upgradeable, address implementation, bytes trailingData)"
+  - name: EulerEarnFactory
+    events:
+      - event: "CreateEulerEarn(address indexed eulerEarn, address indexed caller, address initialOwner, uint256 initialTimelock, address indexed asset, string name, string symbol, bytes32 salt)"
+  - name: SecuritizeFactory
+    events:
+      - event: "ContractDeployed(address indexed deployedContract, address indexed deployer, uint256 deployedAt)"
+  - name: EulerVault
+    events:
+      - event: "Transfer(address indexed from, address indexed to, uint256 value)"
+      - event: "Borrow(address indexed account, uint256 assets)"
+      - event: "Repay(address indexed account, uint256 assets)"
+  - name: EulerEarnVault
+    events:
+      - event: "Transfer(address indexed from, address indexed to, uint256 value)"
+
+chains:
+  - id: 1
+    start_block: 20529207
+    end_block: 20650000
+    contracts:
+      - name: EVaultFactory
+        address: "0x29a56a1b8214D9Cf7c5561811750D5cBDb45CC8e"
+      - name: EulerEarnFactory
+        address: "0x59709B029B140C853FE28d277f83C3a65e308aF4"
+      - name: SecuritizeFactory
+        address: "0x5F51D980F15fE6075aE30394dc35De57A4f76Cbb"
+      - name: EulerVault
+      - name: EulerEarnVault
+
+  - id: 8453
+    start_block: 22282411
+    end_block: 24000000
+    contracts:
+      - name: EVaultFactory
+        address: "0x7F321498A801A191a93C840750ed637149dDf8D0"
+      - name: EulerEarnFactory
+        address: "0x75F49a2621b6DeC6a5baB22ce961bF3e676EFAE6"
+      - name: EulerVault
+      - name: EulerEarnVault

@@ -1,0 +1,52 @@
+"""
+A vault deployed by one of the Euler factories (EVault factory, EulerEarn
+factory, or the Securitize factory). Mirrors the subgraph `Vault` entity.
+"""
+type Vault {
+  "Chain-scoped id: {chainId}_{vaultAddress}"
+  id: ID!
+  "Factory that created this vault"
+  factory: String!
+}
+
+"""
+Per-owner aggregate keyed by the EVC address prefix (first 19 bytes shared by
+an owner's main account and all 256 of its sub-accounts). Tracks which
+account+vault positions the owner currently has a deposit / borrow in.
+Mirrors the subgraph `TrackingActiveAccount` entity.
+"""
+type TrackingActiveAccount {
+  "Chain-scoped id: {chainId}_{addressPrefix}"
+  id: ID!
+  "Raw first 19 bytes shared by the main address and all sub-accounts"
+  addressPrefix: String!
+  "Tracking ids (account ++ vault) the owner currently has a balance in"
+  deposits: [String!]!
+  "Tracking ids (account ++ vault) the owner currently has debt in"
+  borrows: [String!]!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+}
+
+"""
+Current balance (vault shares) and debt for a single account in a single
+vault, keyed by account ++ vault. Mirrors the subgraph `TrackingVaultBalance`
+entity. Balance is derived from ERC20 `Transfer` events and debt from
+`Borrow` / `Repay` events, so no RPC reads are required.
+"""
+type TrackingVaultBalance {
+  "Chain-scoped id: {chainId}_{account}{vault}"
+  id: ID!
+  vault: String!
+  "Raw first 19 bytes of the account - the owner key"
+  addressPrefix: String!
+  account: String!
+  "Vault shares held by the account"
+  balance: BigInt!
+  "Outstanding debt of the account in this vault"
+  debt: BigInt!
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: String!
+}
